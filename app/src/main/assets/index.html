@@ -72,6 +72,9 @@ header .logo{animation:glow 2.4s ease-in-out infinite;will-change:transform}
 #die.spin{animation:roll .5s ease-out}
 @keyframes roll{from{transform:rotate(-1turn) scale(.2)}}
 section>button{animation:card .45s backwards;--i:2}
+#lens{height:340px;max-width:360px;margin:0 auto 10px;overflow:hidden;border-radius:18px;border:2px solid var(--g);background:#000}
+#cam{width:100%;height:100%;object-fit:cover}
+#qrout{margin:12px auto;max-width:340px;word-break:break-all;user-select:text;font:16px monospace}
 </style></head><body>
 <div id="fx"></div>
 <div id="splash"><svg class="logo" viewBox="0 0 108 108"><defs><linearGradient id="lgS" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="100" y2="100"><stop stop-color="#ff1f4b"/><stop offset="1" stop-color="#00ff8c"/></linearGradient></defs><path class="gear" d="M92.5,47.5 L99.8,49.7 L99.8,58.3 L92.5,60.5 L90.6,67.6 L95.8,73.1 L91.5,80.6 L84.1,78.9 L78.9,84.1 L80.6,91.5 L73.1,95.8 L67.6,90.6 L60.5,92.5 L58.3,99.8 L49.7,99.8 L47.5,92.5 L40.4,90.6 L34.9,95.8 L27.4,91.5 L29.1,84.1 L23.9,78.9 L16.5,80.6 L12.2,73.1 L17.4,67.6 L15.5,60.5 L8.2,58.3 L8.2,49.7 L15.5,47.5 L17.4,40.4 L12.2,34.9 L16.5,27.4 L23.9,29.1 L29.1,23.9 L27.4,16.5 L34.9,12.2 L40.4,17.4 L47.5,15.5 L49.7,8.2 L58.3,8.2 L60.5,15.5 L67.6,17.4 L73.1,12.2 L80.6,16.5 L78.9,23.9 L84.1,29.1 L91.5,27.4 L95.8,34.9 L90.6,40.4Z" fill="none" stroke="url(#lgS)" stroke-width="5" stroke-linejoin="round"/><path d="M40,34 V74 M68,34 L44,55 L68,74" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>KaKoTTe</h1><div class="sub">TOOLS</div></div>
@@ -118,6 +121,12 @@ section>button{animation:card .45s backwards;--i:2}
 <section id="dice"><div class="ring" id="roll"><div class="big" id="die">?</div></div><button data-d="6">Dado</button><button data-d="2">Cara o cruz</button><button data-d="100">1 a 100</button></section>
 
 <section id="ruler_s"><p>Pon una tarjeta bancaria de lado (8,56 cm) junto a la regla y ajusta hasta que coincida.</p><input id="cal" type="range" min="28" max="50" step="0.1" value="37.8"><div id="ruler"></div></section>
+
+<section id="timer"><div class="ring"><div class="big" id="left" style="font-size:48px">00:00</div></div><div><button data-min="1">1 min</button><button data-min="3">3 min</button><button data-min="5">5 min</button></div><input id="mins" type="number" inputmode="numeric" min="1" max="999" placeholder="Otros minutos"><br><button id="tgo">Iniciar</button><button id="tstop">Parar</button><p>Suena mientras la app está abierta.</p></section>
+
+<section id="zoom"><div id="lens"><video id="cam" muted playsinline></video></div><input id="zr" type="range" min="1" max="6" step="0.1" value="2"><br><button id="freeze">Congelar</button><button id="zlight">Luz</button><p id="zmsg"></p></section>
+
+<section id="qr"><div class="ring"><div class="big">▦</div></div><button id="scan">Escanear código</button><div id="qrout"></div><button id="copy" hidden>Copiar</button><p id="qmsg">Comprueba la dirección antes de abrir un enlace de un QR.</p></section>
 
 <nav><button id="back">⌂ Inicio</button></nav>
 
@@ -231,13 +240,13 @@ setTimeout(()=>{if($('deg').textContent==='--')$('dir').textContent='sin sensor'
 addEventListener('deviceorientationabsolute',orient);
 addEventListener('deviceorientation',orient);
 
-const TOOLS=[['pulse','♥','Pulso'],['torch','☀','Linterna'],['compass','✦','Brújula'],['level','◎','Nivel'],['sound','♫','Sonómetro'],['watch','◷','Cronómetro'],['count','＋','Contador'],['conv','⇄','Conversor'],['tip','€','Cuenta'],['pass','✱','Claves'],['dice','⚄','Azar'],['ruler_s','┊','Regla']];
+const TOOLS=[['pulse','♥','Pulso'],['torch','☀','Linterna'],['compass','✦','Brújula'],['level','◎','Nivel'],['sound','♫','Sonómetro'],['watch','◷','Cronómetro'],['count','＋','Contador'],['conv','⇄','Conversor'],['tip','€','Cuenta'],['pass','✱','Claves'],['dice','⚄','Azar'],['ruler_s','┊','Regla'],['timer','','Temporizador'],['zoom','','Lupa'],['qr','','Lector QR']];
 function show(id){
-  buzz(15);stop();torchOff();micOff();
+  buzz(15);stop();torchOff();micOff();lensOff();if(id==='zoom')lensOn();
   document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===id));
   document.querySelector('nav').style.display=id==='home'?'none':'flex';scrollTo(0,0);
 }
-const ICONS={pulse:'M12 20C5 15 3 11 3 8a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 3-2 7-9 12zM4 12h4l2-3 3 6 2-3h5',torch:'M7 3h10v4l-2 3v10a1 1 0 01-1 1h-4a1 1 0 01-1-1V10L7 7zM7 7h10M12 12v3',compass:'M12 2a10 10 0 100 20 10 10 0 000-20zM16 8l-2.5 5.5L8 16l2.5-5.5z',level:'M2 8h20v8H2zM9 8v8M15 8v8M12 11a1 1 0 100 2 1 1 0 000-2z',sound:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3M8 21h8',watch:'M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M10 2h4M19 5l1.5 1.5',count:'M4 4h16v16H4zM12 8v8M8 12h8',conv:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',tip:'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3',pass:'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4M12 15v2',dice:'M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',ruler_s:'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l3 3M13 7l2 2'};
+const ICONS={timer:'M6 2h12M6 22h12M7 2c0 6 5 7 5 10s-5 4-5 10M17 2c0 6-5 7-5 10s5 4 5 10',zoom:'M10 3a7 7 0 100 14 7 7 0 000-14zM15 15l6 6M10 7v6M7 10h6',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z',pulse:'M12 20C5 15 3 11 3 8a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 3-2 7-9 12zM4 12h4l2-3 3 6 2-3h5',torch:'M7 3h10v4l-2 3v10a1 1 0 01-1 1h-4a1 1 0 01-1-1V10L7 7zM7 7h10M12 12v3',compass:'M12 2a10 10 0 100 20 10 10 0 000-20zM16 8l-2.5 5.5L8 16l2.5-5.5z',level:'M2 8h20v8H2zM9 8v8M15 8v8M12 11a1 1 0 100 2 1 1 0 000-2z',sound:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3M8 21h8',watch:'M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M10 2h4M19 5l1.5 1.5',count:'M4 4h16v16H4zM12 8v8M8 12h8',conv:'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',tip:'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3',pass:'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4M12 15v2',dice:'M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',ruler_s:'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l3 3M13 7l2 2'};
 $('grid').innerHTML=TOOLS.map((t,i)=>`<button data-s="${t[0]}" style="--i:${i}"><span><svg viewBox="0 0 24 24"><path d="${ICONS[t[0]]}"/></svg>${t[2]}</span></button>`).join('');
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
 $('back').onclick=()=>show('home');
@@ -292,11 +301,45 @@ try{if(localStorage.cal)$('cal').value=localStorage.cal}catch(e){}
 $('cal').oninput=ruler;ruler();
 show('home');
 
+/* temporizador */
+let tEnd=0,tInt,alarmInt,beeper;
+const clock=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function beep(){const o=beeper.createOscillator();o.frequency.value=880;o.connect(beeper.destination);o.start();o.stop(beeper.currentTime+.3);buzz([300,100,300])}
+function tReset(){clearInterval(tInt);clearInterval(alarmInt);tEnd=0;$('left').textContent='00:00'}
+function tStart(m){
+  if(!(m>0&&m<=999))return;
+  tReset();beeper=beeper||new AudioContext();beeper.resume();tEnd=Date.now()+m*60000;
+  const tick=()=>{const s=Math.max(0,Math.ceil((tEnd-Date.now())/1000));$('left').textContent=clock(s);if(!s){clearInterval(tInt);beep();let k=0;alarmInt=setInterval(()=>{beep();if(++k>20)clearInterval(alarmInt)},1000)}};
+  tick();tInt=setInterval(tick,250);
+}
+document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>tStart(+b.dataset.min));
+$('tgo').onclick=()=>tStart(+$('mins').value);$('tstop').onclick=tReset;
+
+/* lupa */
+let lStream,lRun=0,lLight=false;
+function lensOff(){lRun++;if(lStream)lStream.getTracks().forEach(t=>t.stop());lStream=null;lLight=false}
+async function lensOn(){
+  lensOff();const run=lRun;let s;
+  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}})}catch(e){$('zmsg').textContent='No puedo usar la cámara aquí.';return}
+  if(run!==lRun){s.getTracks().forEach(t=>t.stop());return}
+  lStream=s;$('cam').srcObject=s;$('cam').play().catch(()=>{});$('freeze').textContent='Congelar';$('zmsg').textContent='';zoomTo();
+}
+const zoomTo=()=>$('cam').style.transform=`scale(${$('zr').value})`;
+$('zr').oninput=zoomTo;
+$('freeze').onclick=()=>{const v=$('cam');if(v.paused){v.play();$('freeze').textContent='Congelar'}else{v.pause();$('freeze').textContent='Seguir'}};
+$('zlight').onclick=async()=>{if(!lStream)return;lLight=!lLight;if(!await setTorch(lStream.getVideoTracks()[0],lLight))$('zmsg').textContent='No puedo encender el flash.'};
+
+/* lector QR: lo hace el escáner de Android */
+window.qrResult=t=>{$('qrout').textContent=t;$('copy').hidden=!t;buzz(60)};
+window.qrError=()=>{$('qmsg').textContent='No se pudo abrir el escáner. Comprueba tu conexión e inténtalo de nuevo.'};
+$('scan').onclick=()=>{if(window.Android&&Android.scan)Android.scan();else $('qmsg').textContent='El lector funciona en la app instalada.'};
+$('copy').onclick=()=>{if(window.Android)Android.copy($('qrout').textContent);buzz(30);$('qmsg').textContent='Copiado.'};
+
 /* efectos: onda al tocar, números que saltan y partículas de fondo */
 addEventListener('pointerdown',e=>{const r=document.createElement('i');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),600)});
 ['n','cout','each','pw','bpm'].forEach(id=>{let last='';new MutationObserver(()=>{const e=$(id);if(e.textContent===last)return;last=e.textContent;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}).observe($(id),{childList:true})});
 document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{const e=$('die');e.classList.remove('spin');void e.offsetWidth;e.classList.add('spin')}));
 $('fx').innerHTML=Array.from({length:12},()=>{const s=8+Math.random()*10;return `<i style="left:${Math.random()*100}%;animation-duration:${s}s;animation-delay:-${Math.random()*s}s"></i>`}).join('');
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();torchOff();micOff()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();torchOff();micOff();lensOff()}else if($('zoom').classList.contains('on'))lensOn()});
 </script></body></html>

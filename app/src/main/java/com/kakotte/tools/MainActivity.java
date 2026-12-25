@@ -2,6 +2,10 @@ package com.kakotte.tools;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+import org.json.JSONObject;
 import android.content.Context;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
@@ -45,6 +49,22 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void scan() {
+                runOnUiThread(() -> GmsBarcodeScanning.getClient(MainActivity.this).startScan()
+                        .addOnSuccessListener(code -> {
+                            String text = code.getRawValue() == null ? "" : code.getRawValue();
+                            web.evaluateJavascript("qrResult(" + JSONObject.quote(text) + ")", null);
+                        })
+                        .addOnFailureListener(e -> web.evaluateJavascript("qrError()", null)));
+            }
+
+            @JavascriptInterface
+            public void copy(String text) {
+                runOnUiThread(() -> ((ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE))
+                        .setPrimaryClip(ClipData.newPlainText("QR", text)));
+            }
+
             @JavascriptInterface
             public void torch(boolean on) {
                 try {
