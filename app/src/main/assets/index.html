@@ -316,7 +316,7 @@ document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>tStart(+b.datas
 $('tgo').onclick=()=>tStart(+$('mins').value);$('tstop').onclick=tReset;
 
 /* lupa */
-let lStream,lRun=0,lLight=false;
+var lStream=null,lRun=0,lLight=false;
 function lensOff(){lRun++;if(lStream)lStream.getTracks().forEach(t=>t.stop());lStream=null;lLight=false}
 async function lensOn(){
   lensOff();const run=lRun;let s;
