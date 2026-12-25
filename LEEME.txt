@@ -1,0 +1,7 @@
+Cómo sacar el APK
+
+Opción A (sin instalar nada): sube todo el contenido de esta carpeta a un repositorio de GitHub,
+incluida la carpeta oculta .github. En la pestaña Actions espera a que termine "APK"
+y descarga KaKoTTeTools-apk. Dentro está app-debug.apk.
+
+Opción B: abre la carpeta con Android Studio y usa Build > Build APK.
